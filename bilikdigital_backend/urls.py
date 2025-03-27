@@ -19,5 +19,5 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('voting/', include('voting.urls')),  # Menyambungkan urls dari app 'voting'
+    path('voting/', include('voting.urls')), 
 ]
