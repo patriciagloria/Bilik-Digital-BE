@@ -7,12 +7,16 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from authentication.permissions import IsAdmin
 from .models import CustomUser
 from .serializers import CustomUserSerializer
+from django.contrib.auth import get_user_model
 
 # Create your views here.
 
 class CustomTokenObtainPairView(TokenObtainPairView):
-    """Custom JWT login view"""
-    pass
+    def get_token(self, user):
+        token = super().get_token(user)
+        # Add the user_id to the token payload
+        token['user_id'] = user.user_id 
+        return token
 
 class RegisterView(generics.CreateAPIView):
     """Register a new user"""
@@ -35,18 +39,21 @@ class LoginView(APIView):
         email = request.data.get("email")
         password = request.data.get("password")
 
-        user = authenticate(email=email, password=password)
-        if user is not None:
-            refresh = RefreshToken.for_user(user)
-            return Response({
-                "refresh": str(refresh),
-                "access": str(refresh.access_token),
-            }, status=status.HTTP_200_OK)
-        
-        if not CustomUser.objects.filter(email=email).exists():
-            return Response({"error": "User not found"}, status=status.HTTP_404_NOT_FOUND)
-        
-        return Response({"error": "Incorrect password"}, status=status.HTTP_401_UNAUTHORIZED)
+        # Check if email and password are provided
+        if not email or not password:
+            return Response({"error": "Email and password are required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Authenticate user using Django's built-in authenticate method
+        user = authenticate(request, username=email, password=password)
+        if user is None:
+            return Response({"error": "Incorrect email or password"}, status=status.HTTP_401_UNAUTHORIZED)
+
+        # Generate JWT token if credentials are correct
+        refresh = RefreshToken.for_user(user)
+        return Response({
+            "refresh": str(refresh),
+            "access": str(refresh.access_token),
+        }, status=status.HTTP_200_OK)
 
 class UserProfileView(APIView):
     """Retrieve user profile (must be authenticated)"""
