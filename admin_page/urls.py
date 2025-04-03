@@ -1,20 +1,9 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
-from .views import (
-    UserViewSet, EventPemiluViewSet, KandidatViewSet, KampanyeViewSet, 
-    DatumVotingViewSet, VotersViewSet, AdminViewSet
-)
+from .views import CampaignReviewViewSet, AdminPageViewSet
 
-# Gunakan DefaultRouter untuk secara otomatis menangani URL endpoints
 router = DefaultRouter()
-router.register(r'users', UserViewSet, basename='user')
-router.register(r'elections', EventPemiluViewSet, basename='election')
-router.register(r'candidates', KandidatViewSet, basename='candidate')
-router.register(r'campaigns', KampanyeViewSet, basename='campaign')
-router.register(r'votings', DatumVotingViewSet, basename='datumvoting')
-router.register(r'voters', VotersViewSet, basename='voters')
-router.register(r'admins', AdminViewSet, basename='admin')
+router.register(r'admin-pages', AdminPageViewSet)
+router.register(r'campaign-reviews', CampaignReviewViewSet)
 
-urlpatterns = [
-    path('api/', include(router.urls)),  # Menghubungkan router ke API
-]
+urlpatterns = router.urls

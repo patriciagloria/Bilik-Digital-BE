@@ -1,8 +1,8 @@
 from django.db import models
-from django.contrib.auth.models import User
+from authentication.models import CustomUser
 
 class Campaign(models.Model):
-    kandidat = models.ForeignKey(User, on_delete=models.CASCADE)
+    kandidat = models.ForeignKey(CustomUser, on_delete=models.CASCADE)
     visi = models.TextField()
     misi = models.TextField()
     materi = models.FileField(upload_to='materi_kampanye/')

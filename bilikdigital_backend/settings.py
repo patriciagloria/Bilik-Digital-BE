@@ -43,15 +43,10 @@ INSTALLED_APPS = [
     'kampanye',
     'rest_framework',
     'corsheaders',
-    'rest_framework.authtoken'
-    'rest_framework',
-    'voting'
+    'voting',
     'admin_page',
     'django.contrib.sites',
-    'rest_framework',
     'rest_framework.authtoken',
-    'corsheaders',
-    'dj_rest_auth',
     'rest_framework_simplejwt',
     'authentication',
 ]
@@ -121,6 +116,8 @@ DATABASES = {
         'PORT': os.getenv('DB_PORT'),
     }
 }
+
+
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
 ]
