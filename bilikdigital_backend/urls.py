@@ -10,4 +10,6 @@ urlpatterns = [
     path('voting/', include('voting.urls')), 
     path('api/', include('kampanye.urls')),
     path('api-token-auth/', obtain_auth_token),  # <- ini untuk login
+    path('api/admin/', include('admin_page.urls')), # <- ini untuk admin
 ]
+
