@@ -1,0 +1,5 @@
+[
+    {"model": "authentication.role", "pk": 1, "fields": {"role_name": "admin"}},
+    {"model": "authentication.role", "pk": 2, "fields": {"role_name": "kandidat"}},
+    {"model": "authentication.role", "pk": 3, "fields": {"role_name": "voter"}}
+]
