@@ -10,10 +10,10 @@ class IsKandidat(permissions.BasePermission):
     def has_permission(self, request, view):
         return request.user.is_authenticated and request.user.role.role_name == 'kandidat'
 
-class IsWarga(permissions.BasePermission):
-    """ Allow access only to Warga users. """
+class IsVoter(permissions.BasePermission):
+    """ Allow access only to Voter users. """
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.role.role_name == 'warga'
+        return request.user.is_authenticated and request.user.role.role_name == 'voter'
 
 class IsAdminOrReadOnly(permissions.BasePermission):
     """ Allow read-only access to all but restrict write access to Admins. """
