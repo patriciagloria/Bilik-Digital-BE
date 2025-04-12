@@ -1,27 +1,37 @@
-from rest_framework import status, generics
-from rest_framework.response import Response
+from rest_framework import status
 from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 from .models import Vote, Candidate
-from .serializers import VoteSerializer, CandidateSerializer
-from authentication.permissions import IsWarga
-
-class CandidateListCreateView(generics.ListCreateAPIView):
-    permission_classes = [IsAuthenticated, IsWarga]
-    queryset = Candidate.objects.all()
-    serializer_class = CandidateSerializer
+from .serializers import VoteSerializer
+from authentication.permissions import IsVoter
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import generics
+from .models import Candidate
+from .serializers import CandidateSerializer
 
 class VoteView(APIView):
-    permission_classes = [IsAuthenticated, IsWarga]
+    permission_classes = [IsAuthenticated, IsVoter]
 
     def post(self, request):
-        if Vote.objects.filter(user=request.user).exists():
-            return Response({"message": "Anda sudah memberikan suara!"},
+        # Ensure 'candidate_id' is present in the request data
+        candidate_id = request.data.get('candidate_id')
+        if not candidate_id:
+            return Response({"error": "Candidate ID is required"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Check if the user has already voted for this candidate
+        if Vote.objects.filter(user=request.user, candidate_id=candidate_id).exists():
+            return Response({"message": "Anda sudah memberikan suara untuk kandidat ini!"}, 
                             status=status.HTTP_400_BAD_REQUEST)
+
+        # Serialize the vote data and save it
         serializer = VoteSerializer(data=request.data)
         if serializer.is_valid():
-            serializer.save(user=request.user)
-            return Response({"message": "Voting berhasil!"},
-                            status=status.HTTP_201_CREATED)
-        return Response(serializer.errors,
-                        status=status.HTTP_400_BAD_REQUEST)
+            serializer.save(user=request.user, candidate_id=candidate_id)  # Ensuring candidate is linked
+            return Response({"message": "Voting berhasil!"}, status=status.HTTP_201_CREATED)
+        
+        # Return errors if the serializer is invalid
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+class CandidateListCreateView(generics.ListCreateAPIView):
+    queryset = Candidate.objects.all()
+    serializer_class = CandidateSerializer

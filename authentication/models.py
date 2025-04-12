@@ -38,7 +38,7 @@ class Role(models.Model):
     ROLE_CHOICES = [
         ('admin', 'Admin'),
         ('kandidat', 'Kandidat'),
-        ('voter', 'Voter'),
+        ('warga', 'Warga'),
     ]
     role_id = models.AutoField(primary_key=True)
     role_name = models.CharField(max_length=20, choices=ROLE_CHOICES, unique=True)
