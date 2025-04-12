@@ -1,5 +1,5 @@
 from django.db import models
-from django.contrib.auth.models import User
+from authentication.models import CustomUser
 
 # Create your models here.
 class Candidate(models.Model):
@@ -11,7 +11,7 @@ class Candidate(models.Model):
     
 class Vote(models.Model):
     # user hanya boleh memilih sekali
-    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    user = models.OneToOneField(CustomUser, on_delete=models.CASCADE)
     candidate = models.ForeignKey(Candidate, on_delete=models.CASCADE)
     timestamp = models.DateTimeField(auto_now_add=True)
 
