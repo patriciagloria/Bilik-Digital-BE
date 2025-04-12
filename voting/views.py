@@ -7,9 +7,10 @@ from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from .models import Vote, Candidate
 from .serializers import VoteSerializer
+from authentication.permissions import IsWarga
 
 class VoteView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, IsWarga]
 
     def post(self, request):
         # Cek apakah user sudah memilih
