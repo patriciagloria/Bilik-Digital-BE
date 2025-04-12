@@ -22,13 +22,9 @@ class Migration(migrations.Migration):
                 ('misi', models.TextField()),
                 ('materi', models.FileField(upload_to='materi_kampanye/')),
                 ('is_verified', models.BooleanField(default=False)),
-<<<<<<< HEAD
                 ('is_deleted', models.BooleanField(default=False)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
                 ('updated_at', models.DateTimeField(auto_now=True)),
-=======
-                ('created_at', models.DateTimeField(auto_now_add=True)),
->>>>>>> e867dcbf209639de182c9f7b49fa22970d9cc514
                 ('kandidat', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to=settings.AUTH_USER_MODEL)),
             ],
         ),
