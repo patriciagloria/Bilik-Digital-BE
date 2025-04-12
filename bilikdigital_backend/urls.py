@@ -13,8 +13,5 @@ urlpatterns = [
     path('api/', include('kampanye.urls')),
     path('api-token-auth/', obtain_auth_token),  # <- ini untuk login
     path('api/admin/', include('admin_page.urls')), # <- ini untuk admin
-<<<<<<< HEAD
     path('api/vote/', include('voting.urls')), 
-=======
->>>>>>> e867dcbf209639de182c9f7b49fa22970d9cc514
 ]
