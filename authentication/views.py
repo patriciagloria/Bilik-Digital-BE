@@ -8,6 +8,8 @@ from authentication.permissions import IsAdmin
 from .models import CustomUser
 from .serializers import CustomUserSerializer
 from django.contrib.auth import get_user_model
+from rest_framework.parsers import MultiPartParser, FormParser
+from rest_framework_simplejwt.authentication import JWTAuthentication
 
 # Create your views here.
 
@@ -23,41 +25,49 @@ class RegisterView(generics.CreateAPIView):
     queryset = CustomUser.objects.all()
     serializer_class = CustomUserSerializer
     permission_classes = [permissions.AllowAny]
+    parser_classes = [MultiPartParser, FormParser]  # Add both parsers
 
     def create(self, request, *args, **kwargs):
-        email = request.data.get("email")
+        # Get email and KTP file from request
+        email = request.data.get('email')
+        ktp_file = request.FILES.get('ktp')
+
+        print("Received data:", request.data)  # Debug all incoming data
+        print("Received files:", request.FILES)  # Debug uploaded files
+
+        # Check for existing email
         if CustomUser.objects.filter(email=email).exists():
             return Response({"error": "Email already registered"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Validate KTP file
+        if not ktp_file:
+            return Response({"error": "KTP image is required"}, status=status.HTTP_400_BAD_REQUEST)
+            
+        if not ktp_file.content_type.startswith('image/'):
+            return Response({"error": "Only image files are allowed"}, status=status.HTTP_400_BAD_REQUEST)
+
+        # Process registration
+        serializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            print("Serializer errors:", serializer.errors)  # Add this line
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        serializer.is_valid(raise_exception=True)
         
-        return super().create(request, *args, **kwargs)
+        # Save user with KTP file
+        user = serializer.save(ktp=ktp_file)
 
-class LoginView(APIView):
-    """Authenticate user and return JWT token"""
-    permission_classes = [permissions.AllowAny]
-
-    def post(self, request):
-        email = request.data.get("email")
-        password = request.data.get("password")
-
-        # Check if email and password are provided
-        if not email or not password:
-            return Response({"error": "Email and password are required"}, status=status.HTTP_400_BAD_REQUEST)
-
-        # Authenticate user using Django's built-in authenticate method
-        user = authenticate(request, username=email, password=password)
-        if user is None:
-            return Response({"error": "Incorrect email or password"}, status=status.HTTP_401_UNAUTHORIZED)
-
-        # Generate JWT token if credentials are correct
+        # Generate tokens
         refresh = RefreshToken.for_user(user)
         return Response({
             "refresh": str(refresh),
             "access": str(refresh.access_token),
-        }, status=status.HTTP_200_OK)
+            "user": CustomUserSerializer(user).data
+        }, status=status.HTTP_201_CREATED)
 
 class UserProfileView(APIView):
     """Retrieve user profile (must be authenticated)"""
     permission_classes = [permissions.IsAuthenticated]
+    authentication_classes = [JWTAuthentication]
 
     def get(self, request):
         serializer = CustomUserSerializer(request.user)

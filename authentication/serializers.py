@@ -4,10 +4,11 @@ import re
 
 class CustomUserSerializer(serializers.ModelSerializer):
     role = serializers.SlugRelatedField(slug_field="role_name", queryset=Role.objects.all())
+    ktp = serializers.ImageField(write_only=True)
 
     class Meta:
         model = CustomUser
-        fields = ('user_id', 'username', 'nama_lengkap', 'email', 'password', 'nik', 'address', 'provinsi', 'kota_asal', 'role', 'is_approved')
+        fields = ('user_id', 'username', 'nama_lengkap', 'email', 'password', 'nik', 'ktp', 'address', 'provinsi', 'kota_asal', 'role', 'is_approved')
         extra_kwargs = {'password': {'write_only': True}}
 
     def validate_username(self, value):
@@ -41,8 +42,19 @@ class CustomUserSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        role = validated_data.pop('role')
-        user = CustomUser.objects.create(role=role, **validated_data)
-        user.set_password(validated_data['password'])
-        user.save()
+        # Extract KTP file
+        ktp_file = validated_data.pop('ktp', None)
+        
+        # Create user instance
+        user = CustomUser.objects.create_user(
+            **validated_data,
+            ktp=ktp_file  # Save KTP file with user
+        )
         return user
+    
+    # def create(self, validated_data):
+    #     role = validated_data.pop('role')
+    #     user = CustomUser.objects.create(role=role, **validated_data)
+    #     user.set_password(validated_data['password'])
+    #     user.save()
+    #     return user
