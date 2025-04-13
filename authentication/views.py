@@ -25,15 +25,12 @@ class RegisterView(generics.CreateAPIView):
     queryset = CustomUser.objects.all()
     serializer_class = CustomUserSerializer
     permission_classes = [permissions.AllowAny]
-    parser_classes = [MultiPartParser, FormParser]  # Add both parsers
+    parser_classes = [MultiPartParser, FormParser]
 
     def create(self, request, *args, **kwargs):
         # Get email and KTP file from request
         email = request.data.get('email')
         ktp_file = request.FILES.get('ktp')
-
-        print("Received data:", request.data)  # Debug all incoming data
-        print("Received files:", request.FILES)  # Debug uploaded files
 
         # Check for existing email
         if CustomUser.objects.filter(email=email).exists():
@@ -49,7 +46,6 @@ class RegisterView(generics.CreateAPIView):
         # Process registration
         serializer = self.get_serializer(data=request.data)
         if not serializer.is_valid():
-            print("Serializer errors:", serializer.errors)  # Add this line
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         serializer.is_valid(raise_exception=True)
         
