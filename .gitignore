@@ -159,6 +159,3 @@ pnpm-lock.yaml
 
 # === Coverage ===
 coverage/
-
-# Ignore KTP uploads
-ktp/
