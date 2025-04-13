@@ -15,5 +15,5 @@ urlpatterns = [
     path('api/', include('kampanye.urls')),
     path('api-token-auth/', obtain_auth_token),  # <- ini untuk login
     path('api/admin/', include('admin_page.urls')), # <- ini untuk admin
+    path('api/vote/', include('voting.urls')), 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    
