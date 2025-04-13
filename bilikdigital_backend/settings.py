@@ -49,7 +49,7 @@ INSTALLED_APPS = [
     'voting',
     'kampanye',
     'admin_page',
-    'authentication',
+    'authentication.apps.AuthenticationConfig',
 ]
 
 SITE_ID = 1
