@@ -9,13 +9,18 @@ import re
 from .models import CustomUser, Role
 from .authentication import EmailAuthenticationBackend
 from rest_framework_simplejwt.tokens import RefreshToken
-
-# Create your tests here.
+from PIL import Image
+import io
+import shutil
+import tempfile
+from django.conf import settings
+import os
 
 class CustomUserModelTests(TestCase):
-    def setUp(self):
-        self.role = Role.objects.create(role_name='voter')
-        self.valid_ktp = SimpleUploadedFile("test.jpg", b"file_content", content_type="image/jpeg")
+    @classmethod
+    def setUpTestData(cls):
+        cls.role, _ = Role.objects.get_or_create(role_name='voter')
+        cls.valid_ktp = SimpleUploadedFile("test.jpg", b"file_content", content_type="image/jpeg")
 
     def test_user_creation_valid_data(self):
         user = CustomUser.objects.create_user(
@@ -34,13 +39,12 @@ class CustomUserModelTests(TestCase):
         self.assertTrue(user.check_password('ValidPass123!'))
 
     def test_nik_validation(self):
-        # Create a user instance with invalid NIK
         user = CustomUser(
             email='invalid@example.com',
             username='invaliduser',
             password='ValidPass123!',
             nama_lengkap='Invalid User',
-            nik='invalid_nik',  # Invalid NIK
+            nik='invalid_nik',
             ktp=self.valid_ktp,
             address='Address',
             provinsi='Province',
@@ -51,16 +55,23 @@ class CustomUserModelTests(TestCase):
         with self.assertRaises(ValidationError) as context:
             user.full_clean()
             
-        # Verify the specific NIK validation error
         self.assertIn('nik', context.exception.error_dict)
         self.assertIn('NIK must be exactly 16 digits.', context.exception.messages)
 
 class RegisterViewTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.role, _ = Role.objects.get_or_create(role_name='voter')
+        cls.url = reverse('register')
+
+    def generate_test_image(self):
+        image = Image.new('RGB', (100, 100), color='red')
+        byte_arr = io.BytesIO()
+        image.save(byte_arr, format='JPEG')
+        return SimpleUploadedFile("test.jpg", byte_arr.getvalue(), content_type="image/jpeg")
+
     def setUp(self):
-        self.role = Role.objects.create(role_name='voter')
-        self.url = reverse('register')
-        self.valid_ktp = SimpleUploadedFile("test.jpg", b"file_content", content_type="image/jpeg")
-        
+        self.valid_ktp = self.generate_test_image()
         self.valid_data = {
             'username': 'testuser',
             'email': 'test@example.com',
@@ -96,8 +107,12 @@ class RegisterViewTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
 class LoginViewTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.role, _ = Role.objects.get_or_create(role_name='voter')
+        cls.url = reverse('token_obtain_pair')
+
     def setUp(self):
-        self.role = Role.objects.create(role_name='voter')
         self.ktp = SimpleUploadedFile("test.jpg", b"file_content", content_type="image/jpeg")
         self.user = CustomUser.objects.create_user(
             email='test@example.com',
@@ -111,7 +126,6 @@ class LoginViewTests(APITestCase):
             kota_asal='City',
             role=self.role
         )
-        self.url = reverse('token_obtain_pair')
 
     def test_login_success(self):
         response = self.client.post(self.url, {'email': 'test@example.com', 'password': 'ValidPass123!'})
@@ -123,8 +137,11 @@ class LoginViewTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 class UserProfileViewTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.role, _ = Role.objects.get_or_create(role_name='voter')
+
     def setUp(self):
-        self.role = Role.objects.create(role_name='voter')
         self.ktp = SimpleUploadedFile("test.jpg", b"file_content", content_type="image/jpeg")
         self.user = CustomUser.objects.create_user(
             email='test@example.com',
@@ -152,8 +169,11 @@ class UserProfileViewTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 class LogoutViewTests(APITestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.role, _ = Role.objects.get_or_create(role_name='voter')
+
     def setUp(self):
-        self.role = Role.objects.create(role_name='voter')
         self.ktp = SimpleUploadedFile("test.jpg", b"file_content", content_type="image/jpeg")
         self.user = CustomUser.objects.create_user(
             email='test@example.com',
@@ -177,8 +197,11 @@ class LogoutViewTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_205_RESET_CONTENT)
 
 class EmailAuthenticationBackendTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.role, _ = Role.objects.get_or_create(role_name='voter')
+
     def setUp(self):
-        self.role = Role.objects.create(role_name='voter')
         self.ktp = SimpleUploadedFile("test.jpg", b"file_content", content_type="image/jpeg")
         self.user = CustomUser.objects.create_user(
             email='test@example.com',
@@ -201,3 +224,12 @@ class EmailAuthenticationBackendTests(TestCase):
     def test_authenticate_invalid_credentials(self):
         user = self.backend.authenticate(None, email='test@example.com', password='wrong')
         self.assertIsNone(user)
+
+    @classmethod
+    def tearDownClass(cls):
+        # Clean up any files created during tests
+        if hasattr(settings, 'MEDIA_ROOT'):
+            media_root = settings.MEDIA_ROOT
+            if os.path.exists(media_root):
+                shutil.rmtree(media_root)
+        super().tearDownClass()
