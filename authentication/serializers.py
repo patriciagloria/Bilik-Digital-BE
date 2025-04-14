@@ -1,10 +1,21 @@
 from rest_framework import serializers
 from .models import CustomUser, Role
+from rest_framework.validators import UniqueValidator
 import re
 
 class CustomUserSerializer(serializers.ModelSerializer):
     role = serializers.SlugRelatedField(slug_field="role_name", queryset=Role.objects.all())
     ktp = serializers.ImageField(write_only=True)
+
+    email = serializers.EmailField(
+        validators=[UniqueValidator(queryset=CustomUser.objects.all(), message="Email sudah digunakan.")]
+    )
+    nik = serializers.CharField(
+        validators=[UniqueValidator(queryset=CustomUser.objects.all(), message="NIK sudah terdaftar.")]
+    )
+    username = serializers.CharField(
+        validators=[UniqueValidator(queryset=CustomUser.objects.all(), message="Username sudah digunakan.")]
+    )
 
     class Meta:
         model = CustomUser
