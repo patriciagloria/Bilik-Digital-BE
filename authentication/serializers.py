@@ -11,6 +11,7 @@ class CustomUserSerializer(serializers.ModelSerializer):
         validators=[UniqueValidator(queryset=CustomUser.objects.all(), message="Email sudah digunakan.")]
     )
     nik = serializers.CharField(
+        write_only=True,
         validators=[UniqueValidator(queryset=CustomUser.objects.all(), message="NIK sudah terdaftar.")]
     )
     username = serializers.CharField(

@@ -1,3 +1,4 @@
+import logging
 from django.contrib.auth import authenticate
 from rest_framework import status, generics, permissions
 from rest_framework.response import Response
@@ -12,6 +13,7 @@ from rest_framework.parsers import MultiPartParser, FormParser
 from rest_framework_simplejwt.authentication import JWTAuthentication
 
 # Create your views here.
+logger = logging.getLogger('auth.security')
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     def get_token(self, user):
@@ -28,31 +30,35 @@ class RegisterView(generics.CreateAPIView):
     parser_classes = [MultiPartParser, FormParser]
 
     def create(self, request, *args, **kwargs):
-        # Get email and KTP file from request
         email = request.data.get('email')
         ktp_file = request.FILES.get('ktp')
 
-        # Check for existing email
+        # Log the start of the registration process
+        logger.info(f"Registration attempt for email: {email}")
+
         if CustomUser.objects.filter(email=email).exists():
+            logger.warning(f"Registration failed: Email {email} already registered")
             return Response({"error": "Email already registered"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Validate KTP file
         if not ktp_file:
+            logger.warning("Registration failed: KTP image not provided")
             return Response({"error": "KTP image is required"}, status=status.HTTP_400_BAD_REQUEST)
-            
+
         if not ktp_file.content_type.startswith('image/'):
+            logger.warning("Registration failed: Invalid KTP file format")
             return Response({"error": "Only image files are allowed"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # Process registration
         serializer = self.get_serializer(data=request.data)
         if not serializer.is_valid():
+            logger.warning(f"Registration failed: Validation errors {serializer.errors}")
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         serializer.is_valid(raise_exception=True)
-        
-        # Save user with KTP file
+
         user = serializer.save(ktp=ktp_file)
 
-        # Generate tokens
+        # Log successful registration
+        logger.info(f"User {user.email} successfully registered")
+
         refresh = RefreshToken.for_user(user)
         return Response({
             "refresh": str(refresh),
@@ -66,6 +72,7 @@ class UserProfileView(APIView):
     authentication_classes = [JWTAuthentication]
 
     def get(self, request):
+        logger.info(f"User profile requested for {request.user.email}")
         serializer = CustomUserSerializer(request.user)
         return Response(serializer.data, status=status.HTTP_200_OK)
 
@@ -74,6 +81,10 @@ class UserListView(generics.ListAPIView):
     queryset = CustomUser.objects.all()
     serializer_class = CustomUserSerializer
     permission_classes = [IsAdmin]
+
+    def get(self, request, *args, **kwargs):
+        logger.info("User list requested by admin")
+        return super().get(request, *args, **kwargs)
 
 class LogoutView(APIView):
     """Blacklist refresh token for logout"""
@@ -84,6 +95,8 @@ class LogoutView(APIView):
             refresh_token = request.data.get("refresh_token")
             token = RefreshToken(refresh_token)
             token.blacklist()
+            logger.info(f"User logged out, token blacklisted for user {request.user.email}")
             return Response({"message": "Logout successful"}, status=status.HTTP_205_RESET_CONTENT)
         except Exception as e:
+            logger.error(f"Logout failed: {str(e)}")
             return Response({"error": "Invalid token"}, status=status.HTTP_400_BAD_REQUEST)

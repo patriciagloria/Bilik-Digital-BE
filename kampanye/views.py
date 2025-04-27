@@ -1,9 +1,10 @@
 from rest_framework import viewsets, permissions
 from .models import Campaign
 from .serializers import CampaignSerializer
-from .permissions import IsKandidat
+from authentication.permissions import IsKandidat
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.decorators import action
 
 class CampaignViewSet(viewsets.ModelViewSet):
@@ -15,12 +16,10 @@ class CampaignViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated(), IsKandidat()]
         elif self.request.method in ['PATCH', 'PUT']:
             return [permissions.IsAdminUser()]
-        return [permissions.AllowAny()]  # untuk pemilih melihat kampanye yang sudah diverifikasi
+        return [permissions.AllowAny()]
 
     def get_queryset(self):
-        if self.request.user.groups.filter(name="Kandidat").exists():
-            return Campaign.objects.filter(kandidat=self.request.user, is_deleted=False)
-        return Campaign.objects.filter(is_verified=True, is_deleted=False)
+        return Campaign.objects.filter(is_deleted=False)
 
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
@@ -36,9 +35,11 @@ class CampaignViewSet(viewsets.ModelViewSet):
         })
 
     def destroy(self, request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise PermissionDenied("Hanya admin yang bisa menghapus kampanye.")
         instance = self.get_object()
         instance.is_deleted = True
-        instance.is_verified = False  # optional: perlu verifikasi dulu sebelum hilang beneran
+        instance.is_verified = False
         instance.save()
         return Response({"message": "Kampanye ditandai untuk dihapus. Menunggu persetujuan admin."}, status=status.HTTP_200_OK)
     
