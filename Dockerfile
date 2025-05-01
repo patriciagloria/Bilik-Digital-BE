@@ -1,5 +1,5 @@
 # Stage 1: Base build stage
-FROM http://registry.cs.ui.ac.id/pkpl/base/python:3.13-slim AS builder
+FROM registry.cs.ui.ac.id/pkpl/base/python:3.13-slim as base
  
 # Create the app directory
 RUN mkdir /app
