@@ -6,4 +6,3 @@ class VoteSerializer(serializers.ModelSerializer):
         model = Vote
         fields = ['kandidat_id']
 
-        
