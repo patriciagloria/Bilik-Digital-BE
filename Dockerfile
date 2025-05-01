@@ -1,6 +1,6 @@
 # Stage 1: Base build stage
 FROM registry.cs.ui.ac.id/pkpl/base/python:3.13-slim as base
- 
+
 # Create the app directory
 RUN mkdir /app
  
@@ -21,7 +21,7 @@ COPY requirements.txt /app/
 RUN pip install --no-cache-dir -r requirements.txt
  
 # Stage 2: Production stage
-FROM python:3.13-slim
+FROM registry.cs.ui.ac.id/pkpl/base/python:3.13-slim
  
 RUN useradd -m -r appuser && \
    mkdir /app && \
