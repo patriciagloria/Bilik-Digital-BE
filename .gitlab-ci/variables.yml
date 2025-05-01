@@ -4,19 +4,19 @@ variables:
   MIN_MEMORY: 256Mi
   MAX_CPU: 500m
   MAX_MEMORY: 512Mi
-  PORT: 80
-  PROXY_BODY_SIZE: 5m #5 Megabyte
-
+  PORT: 8000
   # Image and Deployment Variables, It's better to not change these variables below
   # because they are used in the deploy script
   VERSION: $CI_COMMIT_TAG
   TAG_IMAGE_NAME: "$registry_host/$CI_PROJECT_PATH:$VERSION"
   APP_NAME: "$CI_PROJECT_NAME"
   INGRESS_HOST: "$CI_PROJECT_PATH_SLUG"
-
   # App Variables, you can add your own variables here
-  # App variables must have the prefix "PODS_" or "NEXT_PUBLIC_"
+  # App variables must have the prefix "PODS_"
   PODS_TEST: tests
-  PODS_TESTNUM: 12312312
-  PODS_TESTEQ: 123123=12312312
-  NEXT_PUBLIC_TEST: true
+  PODS_DJANGO_ALLOWED_HOSTS: kelompok-56-w-paspor-admin.pkpl.cs.ui.ac.id
+  PODS_SECRET_KEY: $SECRET_KEY
+  PODS_DEBUG: "false"
+  PODS_CSRF_COOKIE_DOMAIN: .pkpl.cs.ui.ac.id
+  PODS_CSRF_TRUSTED_ORIGINS: https://kelompok-17-bilikdigital-be.pkpl.cs.ui.ac.id/
+  PODS_CORS_ALLOWED_ORIGINS: https://kelompok-17-bilikdigital-be.pkpl.cs.ui.ac.id/
