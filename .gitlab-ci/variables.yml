@@ -1,9 +1,9 @@
 variables:
   # App Specifications
   MIN_CPU: 125m
-  MIN_MEMORY: 256Mi
+  MIN_MEMORY: 244Mi
   MAX_CPU: 500m
-  MAX_MEMORY: 512Mi
+  MAX_MEMORY: 488Mi
   PORT: 8000
   # Image and Deployment Variables, It's better to not change these variables below
   # because they are used in the deploy script
@@ -19,4 +19,4 @@ variables:
   PODS_DEBUG: "false"
   PODS_CSRF_COOKIE_DOMAIN: .pkpl.cs.ui.ac.id
   PODS_CSRF_TRUSTED_ORIGINS: https://kelompok-17-bilikdigital-be.pkpl.cs.ui.ac.id/
-  PODS_CORS_ALLOWED_ORIGINS: https://kelompok-17-bilikdigital-be.pkpl.cs.ui.ac.id/
+  PODS_CORS_ALLOWED_ORIGINS: https://kelompok-17-bilikdigital-fe.pkpl.cs.ui.ac.id/
