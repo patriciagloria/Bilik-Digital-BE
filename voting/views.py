@@ -38,8 +38,3 @@ class VoteView(APIView):
             {"message": "Gunakan metode POST untuk melakukan voting."},
             status=status.HTTP_405_METHOD_NOT_ALLOWED,
         )
-
-
-class CampaignListCreateView(generics.ListCreateAPIView):
-    queryset = Campaign.objects.all()  # Ambil data dari tabel Campaign
-    serializer_class = CampaignSerializer  # Gunakan serializer untuk Campaign
