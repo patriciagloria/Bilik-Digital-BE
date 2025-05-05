@@ -1,5 +1,4 @@
-
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, permissions
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -10,13 +9,24 @@ from .serializers import ElectionSerializer, CandidateSerializer, CampaignSerial
 from django.utils import timezone
 from django.db.models import Count
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.views import APIView
+from .throttles import AdminActionThrottle
+class ElectionInfoView(APIView):
+    permission_classes = [permissions.AllowAny]
 
-
+    def get(self, request, *args, **kwargs):
+        """Get read-only election information for the homepage"""
+        elections = Election.objects.all()  # You can apply filters here if needed
+        serializer = ElectionSerializer(elections, many=True)
+        return Response(serializer.data)
+    
+    
 class ElectionViewSet(viewsets.ModelViewSet):
     queryset = Election.objects.all()
     serializer_class = ElectionSerializer
     permission_classes = [IsAuthenticated, IsAdmin]
     
+    throttle_classes = [AdminActionThrottle] 
     @action(detail=True, methods=['get'])
     def voting_distribution(self, request, pk=None):
         """Get voting distribution data for a specific election"""

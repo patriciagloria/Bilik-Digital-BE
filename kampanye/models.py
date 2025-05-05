@@ -6,7 +6,7 @@ class Campaign(models.Model):
     visi = models.TextField()
     misi = models.TextField()
     materi = models.FileField(upload_to='materi_kampanye/')
-    is_verified = models.BooleanField(default=False)  # diverifikasi admin
-    is_deleted = models.BooleanField(default=False)  # soft delete
+    is_verified = models.BooleanField(default=False) 
+    is_deleted = models.BooleanField(default=False) 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -34,7 +34,10 @@ class VoteView(APIView):
 
 
     def get(self, request):
-        return Response({"message": "Gunakan metode POST untuk melakukan voting."}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
+        return Response(
+            {"message": "Gunakan metode POST untuk melakukan voting."},
+            status=status.HTTP_405_METHOD_NOT_ALLOWED,
+        )
 
 
 class CampaignListCreateView(generics.ListCreateAPIView):
