@@ -80,6 +80,13 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+CSRF_COOKIE_DOMAIN = os.environ.get("PODS_CSRF_COOKIE_DOMAIN")
+CSRF_TRUSTED_ORIGINS = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", os.environ.get("PODS_CSRF_TRUSTED_ORIGINS", "")).split(",")
+CSRF_COOKIE_SECURE = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SAMESITE = 'None'
+SESSION_COOKIE_SAMESITE = 'None'
+
 CORS_ALLOWED_ORIGINS = os.environ.get(
     "PODS_CORS_ALLOWED_ORIGINS",
     "http://localhost:3000"
