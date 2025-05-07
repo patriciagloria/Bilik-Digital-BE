@@ -6,11 +6,9 @@ class IsAdmin(permissions.BasePermission):
         return request.user.is_authenticated and request.user.role.role_name == 'admin'
 
 class IsKandidat(permissions.BasePermission):
-    """
-    Hanya kandidat yang bisa melakukan POST (mengunggah kampanye).
-    """
+    """ Allow access only to Kandidat users. """
     def has_permission(self, request, view):
-        return request.user and request.user.is_authenticated and request.user.groups.filter(name="Kandidat").exists()
+        return request.user.is_authenticated and request.user.role.role_name == 'kandidat'
 
 class IsVoter(permissions.BasePermission):
     """ Allow access only to Voter users. """
