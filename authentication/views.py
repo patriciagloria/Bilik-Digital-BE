@@ -36,17 +36,20 @@ class RegisterView(generics.CreateAPIView):
         # Log the start of the registration process
         logger.info(f"Registration attempt for email: {email}")
 
+        # Check for existing email
         if CustomUser.objects.filter(email=email).exists():
             logger.warning(f"Registration failed: Email {email} already registered")
-            return Response({"error": "Email already registered"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"email": ["Email already registered"]}, status=status.HTTP_400_BAD_REQUEST)
 
+        # Check for KTP file presence
         if not ktp_file:
             logger.warning("Registration failed: KTP image not provided")
-            return Response({"error": "KTP image is required"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"ktp": ["KTP image is required"]}, status=status.HTTP_400_BAD_REQUEST)
 
+        # Check for valid KTP file type
         if not ktp_file.content_type.startswith('image/'):
             logger.warning("Registration failed: Invalid KTP file format")
-            return Response({"error": "Only image files are allowed"}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"ktp": ["Only image files are allowed"]}, status=status.HTTP_400_BAD_REQUEST)
 
         serializer = self.get_serializer(data=request.data)
         if not serializer.is_valid():

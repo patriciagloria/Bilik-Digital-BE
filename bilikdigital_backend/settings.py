@@ -22,12 +22,17 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or os.environ.get("PODS_SECRET_KEY")
+# SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or os.environ.get("PODS_SECRET_KEY")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "django-insecure-qlspwpe#lngklt)m75gif^vw7ws!c6rali111+1jft%y4e&$h")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = bool(os.environ.get("DEBUG", default=0))
 
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", os.environ.get("PODS_DJANGO_ALLOWED_HOSTS", "127.0.0.1")).split(",")
+# ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", os.environ.get("PODS_DJANGO_ALLOWED_HOSTS", "127.0.0.1")).split(",")
+ALLOWED_HOSTS = os.environ.get(
+    "DJANGO_ALLOWED_HOSTS",
+    os.environ.get("PODS_DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost")
+).split(",")
 
 CORS_ALLOW_ALL_ORIGINS = False
 
@@ -81,7 +86,12 @@ MIDDLEWARE = [
 ]
 
 CSRF_COOKIE_DOMAIN = os.environ.get("PODS_CSRF_COOKIE_DOMAIN")
-CSRF_TRUSTED_ORIGINS = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", os.environ.get("PODS_CSRF_TRUSTED_ORIGINS", "")).split(",")
+CSRF_TRUSTED_ORIGINS = os.environ.get(
+    "DJANGO_CSRF_TRUSTED_ORIGINS",
+    os.environ.get("PODS_CSRF_TRUSTED_ORIGINS", "http://localhost:3000")
+).split(",")
+
+# CSRF_TRUSTED_ORIGINS = os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", os.environ.get("PODS_CSRF_TRUSTED_ORIGINS", "")).split(",")
 CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SAMESITE = 'None'
