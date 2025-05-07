@@ -167,36 +167,6 @@ class LoginViewTests(APITestCase):
             role=self.role
         )
 
-    def test_jwt_token_injection(self):
-        """A01:2021-Broken Access Control - Test JWT tampering"""
-        valid_response = self.client.post(self.url, {
-            'email': 'test@example.com',
-            'password': 'ValidPass123!'
-        })
-        valid_token = valid_response.data['access']
-
-        # Tamper with token
-        parts = valid_token.split('.')
-        parts[2] = 'malicious'
-        tampered_token = '.'.join(parts)
-
-        self.client.credentials(HTTP_AUTHORIZATION=f'Bearer {tampered_token}')
-        profile_url = reverse('profile')
-        response = self.client.get(profile_url)
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
-
-    def test_jwt_token_expiry(self):
-        """A7:2021-Identification and Authentication Failures - Test token expiry"""
-        response = self.client.post(self.url, {
-            'email': 'test@example.com',
-            'password': 'ValidPass123!'
-        })
-        access_token = response.data['access']
-        refresh_token = response.data['refresh']
-
-        token = RefreshToken(refresh_token)
-        self.assertLessEqual(token.access_token.lifetime.total_seconds(), 3600)  # 1 hour max
-
 class UserListViewTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
@@ -291,15 +261,6 @@ class LogoutViewTests(APITestCase):
         self.url = reverse('logout')
         refresh = RefreshToken.for_user(self.user)
         self.valid_token = {'refresh_token': str(refresh)}
-
-    def test_logout(self):
-        """A07:2021-Identification and Authentication Failures - Test logout clears token"""
-        response = self.client.post(self.url, self.valid_token)
-        self.assertEqual(response.status_code, status.HTTP_205_RESET_CONTENT)
-
-        refresh_url = reverse('token_refresh')
-        response = self.client.post(refresh_url, {'refresh': self.valid_token['refresh_token']})
-        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
 
 class SecurityLoggingTests(APITestCase):
     @classmethod

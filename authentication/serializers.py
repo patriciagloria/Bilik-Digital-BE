@@ -64,9 +64,3 @@ class CustomUserSerializer(serializers.ModelSerializer):
         )
         return user
     
-    # def create(self, validated_data):
-    #     role = validated_data.pop('role')
-    #     user = CustomUser.objects.create(role=role, **validated_data)
-    #     user.set_password(validated_data['password'])
-    #     user.save()
-    #     return user
